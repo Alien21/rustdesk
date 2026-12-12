@@ -63,3 +63,4 @@ flutter/web/
 
 # Local build and test outputs
 artifacts/
+flutter/*.sh

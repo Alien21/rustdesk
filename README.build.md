@@ -40,8 +40,8 @@ samostatném spuštění; bez této proměnné zachovají své cesty pro samosta
 
 ## Výsledky
 
-Klient zachovává verzi výchozího upstreamu `1.5.1`; přípona `-a21` označuje tuto
-upravenou sestavu (`1.5.1-a21`). Stejná přípona se používá v názvu EXE i DEB.
+Klient zachovává verzi výchozího upstreamu `1.5.5`; přípona `-a21` označuje tuto
+upravenou sestavu (`1.5.5-a21`). Stejná přípona se používá v názvu EXE i DEB.
 
 | Složka pod hlavním workspace `artifacts/` | Obsah |
 | --- | --- |
@@ -290,9 +290,12 @@ Flutter 3.22.3 pro generování bridge, flutter_rust_bridge_codegen 1.80.1,
 cargo-expand 1.0.95, vcpkg 9e593bb18ea69cc5095e012465dcd675a822ed0d a
 CMake 4.3.0. Server používá Rust 1.99.1, protože jeho nynější Cargo.lock
 vyžaduje novější Rust než klient. Cargo buildy respektují --locked.
-SDK patch a dočasná změna extended_text pro bridge probíhají jen v izolované
-kopii, podle CI. Klientské buildy mají hwcodec; Windows navíc vram, Linux
-unix-file-copy-paste. Funkce drm/drm-wake se nezapínají.
+SDK patch a dočasná změna extended_text a lockfile pro bridge probíhají jen
+v izolované kopii, podle CI. Závislosti Flutteru se kontrolují přes
+`--enforce-lockfile`. Klientské buildy mají hwcodec; Windows navíc vram, Linux
+unix-file-copy-paste. Linux přebírá výchozí upstream funkce drm/drm-wake a balí
+připnutý libdrmtap. DRM/KMS zachytávání se za běhu zapíná až volbou
+`allow-drm-capture`; jeho sestavení vyžaduje také Meson a DRM/EGL/GLES hlavičky.
 
 Windows přebírá také upravený Flutter engine z upstream CI. Jeho release
 URL main není neměnná; stažený archiv zůstává v cache a jeho SHA-256 je

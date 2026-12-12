@@ -275,7 +275,8 @@ if body.count(old) != 1:
 path.write_bytes(body.replace(old, b'extended_text: 13.0.0'))
 PY
     export PATH="$bridge_sdk/bin:$PATH"
-    (cd "$client/flutter" && flutter pub get)
+    (cd "$client" && git apply .github/patches/flutter_3.22_bridge_pubspec.lock.diff)
+    (cd "$client/flutter" && flutter pub get --enforce-lockfile)
     (cd "$client" && flutter_rust_bridge_codegen --rust-input ./src/flutter_ffi.rs --dart-output ./flutter/lib/generated_bridge.dart --c-output ./flutter/macos/Runner/bridge_generated.h --llvm-path "$(llvm-config --prefix)")
     cp -- "$client/flutter/macos/Runner/bridge_generated.h" "$client/flutter/ios/Runner/bridge_generated.h"
     cp -- "$RUN_TMP/pubspec.yaml" "$client/flutter/pubspec.yaml"
@@ -287,7 +288,7 @@ PY
     export PATH="$build_sdk/bin:$PATH"
     export CARGO_TARGET_DIR="$client/artifacts/target"
     export DEB_ARCH=amd64
-    (cd "$client/flutter" && flutter config --enable-linux-desktop --no-analytics && flutter pub get)
+    (cd "$client/flutter" && flutter config --enable-linux-desktop --no-analytics && flutter pub get --enforce-lockfile)
     local deb_shims="$RUN_TMP/debian-tools"
     mkdir -p "$deb_shims"
     install -m 0755 -- "$SCRIPT_DIR/dpkg-deb.sh" "$deb_shims/dpkg-deb"

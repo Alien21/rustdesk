@@ -245,8 +245,9 @@ function Build-Client {
     try {
         $temporaryPubspec = [IO.File]::ReadAllText($pubspec) -replace 'extended_text:\s*14\.0\.0', 'extended_text: 13.0.0'
         [IO.File]::WriteAllText($pubspec, $temporaryPubspec, (New-Object Text.UTF8Encoding($false)))
+        Invoke-Checked $Git @('apply', '--', (Join-Path $StagedClient '.github\patches\flutter_3.22_bridge_pubspec.lock.diff'))
         Push-Location (Join-Path $StagedClient 'flutter')
-        try { Invoke-Checked $Tools.CodegenFlutter @('pub', 'get') } finally { Pop-Location }
+        try { Invoke-Checked $Tools.CodegenFlutter @('pub', 'get', '--enforce-lockfile') } finally { Pop-Location }
         # Written for the explicit build pipeline; agents must not execute codegen during editing.
         Invoke-Checked $Tools.Codegen @('--rust-input', './src/flutter_ffi.rs', '--dart-output', './flutter/lib/generated_bridge.dart', '--c-output', './flutter/macos/Runner/bridge_generated.h', '--llvm-path', (Split-Path $Libclang))
         Copy-Item -LiteralPath (Join-Path $StagedClient 'flutter\macos\Runner\bridge_generated.h') -Destination (Join-Path $StagedClient 'flutter\ios\Runner\bridge_generated.h') -Force
@@ -290,7 +291,7 @@ function Build-Client {
         [IO.File]::WriteAllText($engineMarker, $engineHash)
     }
     Push-Location (Join-Path $StagedClient 'flutter')
-    try { Invoke-Checked $Tools.BuildFlutter @('pub', 'get') } finally { Pop-Location }
+    try { Invoke-Checked $Tools.BuildFlutter @('pub', 'get', '--enforce-lockfile') } finally { Pop-Location }
     Push-Location $StagedClient
     try { Invoke-Checked $Tools.Python @('build.py', '--flutter', '--portable', '--hwcodec', '--vram') } finally { Pop-Location }
     $installers = @(Get-ChildItem -LiteralPath (Join-Path $StagedClient 'artifacts\publish') -Filter 'rustdesk-*-install.exe' -File)

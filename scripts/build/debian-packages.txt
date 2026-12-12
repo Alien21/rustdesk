@@ -24,6 +24,10 @@ clang
 libclang-dev
 llvm-dev
 ninja-build
+meson
+libdrm-dev
+libegl1-mesa-dev
+libgles2-mesa-dev
 nasm
 yasm
 python3-venv
